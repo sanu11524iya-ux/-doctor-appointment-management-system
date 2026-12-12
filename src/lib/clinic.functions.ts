@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import {
   blockedDateSchema,
   canTransition,
@@ -416,7 +417,9 @@ export const savePractice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => practiceUpdateSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const changes = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined));
+    const changes = Object.fromEntries(
+      Object.entries(data).filter(([, v]) => v !== undefined),
+    ) as TablesUpdate<"practice">;
     if (Object.keys(changes).length === 0) return { ok: true };
     const { data: updated, error } = await context.supabase
       .from("practice")
